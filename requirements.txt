@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pdfplumber
+groq
+python-multipart
+python-dotenv
+pydantic
+streamlit

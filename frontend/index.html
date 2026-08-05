@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.8);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .upload-area {
+            border: 3px dashed #2b6cb0;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #ebf8ff;
+        }
+
+        .upload-area:hover {
+            border-color: #1a365d;
+            background: #bee3f8;
+        }
+
+        .upload-area.dragover {
+            border-color: #1a365d;
+            background: #bee3f8;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #2b6cb0;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #2d3748;
+            font-size: 1.1rem;
+        }
+
+        .upload-hint {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-name {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: #c6f6d5;
+            border-radius: 8px;
+            color: #22543d;
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #2b6cb0 0%, #1a365d 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(43, 108, 176, 0.4);
+        }
+
+        .btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #2b6cb0;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .score-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #2b6cb0 0%, #1a365d 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 50%;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            text-align: center;
+        }
+
+        .score-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            color: #1a365d;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #bee3f8;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #bee3f8;
+            color: #1a365d;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin: 4px;
+            font-size: 0.9rem;
+        }
+
+        .experience-item, .education-item {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #2b6cb0;
+        }
+
+        .experience-item h4, .education-item h4 {
+            color: #1a365d;
+            margin-bottom: 5px;
+        }
+
+        .experience-item p, .education-item p {
+            color: #4a5568;
+            font-size: 0.95rem;
+        }
+
+        .list-item {
+            padding: 8px 0;
+            color: #4a5568;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .extracted-text {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #4a5568;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Resume Analyzer</h1>
+        <p class="subtitle">Upload your resume to get instant AI-powered feedback</p>
+
+        <div class="card">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">Drag & drop your resume here</div>
+                <div class="upload-hint">or click to browse (PDF only)</div>
+                <div class="file-name" id="fileName"></div>
+            </div>
+            <input type="file" id="fileInput" accept=".pdf">
+
+            <button class="btn" id="analyzeBtn" disabled>Analyze Resume</button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing your resume...</p>
+            </div>
+
+            <div class="error" id="error"></div>
+        </div>
+
+        <div class="card results" id="results">
+            <div style="text-align: center; margin-bottom: 25px;">
+                <div class="score-badge">
+                    <span id="score">0</span>
+                    <span class="score-label">/ 100</span>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Contact Information</h3>
+                <p id="contactInfo">-</p>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Skills</h3>
+                <div id="skills"></div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Experience</h3>
+                <div id="experience"></div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Education</h3>
+                <div id="education"></div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Strengths</h3>
+                <div id="strengths"></div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Areas for Improvement</h3>
+                <div id="weaknesses"></div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Suggestions</h3>
+                <div id="suggestions"></div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Extracted Text</h3>
+                <div class="extracted-text" id="extractedText"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const error = document.getElementById('error');
+
+        let selectedFile = null;
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.name.endsWith('.pdf')) {
+                handleFile(file);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            selectedFile = file;
+            fileName.textContent = file.name;
+            fileName.style.display = 'block';
+            analyzeBtn.disabled = false;
+            error.style.display = 'none';
+        }
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            analyzeBtn.disabled = true;
+            loading.style.display = 'block';
+            results.style.display = 'none';
+            error.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/api/resume/analyze', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || 'Analysis failed');
+                }
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (err) {
+                error.textContent = err.message;
+                error.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            const analysis = data.analysis || {};
+
+            document.getElementById('score').textContent = data.score || 0;
+
+            const contact = [
+                analysis.name,
+                analysis.email,
+                analysis.phone
+            ].filter(Boolean).join(' | ');
+            document.getElementById('contactInfo').textContent = contact || 'Not found';
+
+            document.getElementById('skills').innerHTML = (analysis.skills || [])
+                .map(s => `<span class="tag">${s}</span>`).join('');
+
+            document.getElementById('experience').innerHTML = (analysis.experience || [])
+                .map(exp => `
+                    <div class="experience-item">
+                        <h4>${exp.title || 'Position'}</h4>
+                        <p><strong>${exp.company || ''}</strong> ${exp.duration ? '- ' + exp.duration : ''}</p>
+                        <p>${exp.summary || ''}</p>
+                    </div>
+                `).join('') || '<p>No experience found</p>';
+
+            document.getElementById('education').innerHTML = (analysis.education || [])
+                .map(edu => `
+                    <div class="education-item">
+                        <h4>${edu.degree || 'Degree'}</h4>
+                        <p>${edu.institution || ''} ${edu.year ? '- ' + edu.year : ''}</p>
+                    </div>
+                `).join('') || '<p>No education found</p>';
+
+            document.getElementById('strengths').innerHTML = (analysis.strengths || [])
+                .map(s => `<div class="list-item">✓ ${s}</div>`).join('') || '<p>No strengths identified</p>';
+
+            document.getElementById('weaknesses').innerHTML = (analysis.weaknesses || [])
+                .map(w => `<div class="list-item">△ ${w}</div>`).join('') || '<p>No weaknesses identified</p>';
+
+            document.getElementById('suggestions').innerHTML = (analysis.suggestions || [])
+                .map(s => `<div class="list-item">→ ${s}</div>`).join('') || '<p>No suggestions</p>';
+
+            document.getElementById('extractedText').textContent = data.extracted_text || 'No text extracted';
+
+            results.style.display = 'block';
+            results.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
