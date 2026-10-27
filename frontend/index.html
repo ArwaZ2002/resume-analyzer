@@ -1,441 +1,125 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Resume Analyzer</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
-            min-height: 100vh;
-            padding: 40px 20px;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        h1 {
-            color: white;
-            text-align: center;
-            margin-bottom: 10px;
-            font-size: 2.5rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-
-        .subtitle {
-            color: rgba(255,255,255,0.8);
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 1.1rem;
-        }
-
-        .card {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            margin-bottom: 20px;
-        }
-
-        .upload-area {
-            border: 3px dashed #2b6cb0;
-            border-radius: 12px;
-            padding: 40px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            background: #ebf8ff;
-        }
-
-        .upload-area:hover {
-            border-color: #1a365d;
-            background: #bee3f8;
-        }
-
-        .upload-area.dragover {
-            border-color: #1a365d;
-            background: #bee3f8;
-            transform: scale(1.02);
-        }
-
-        .upload-icon {
-            font-size: 48px;
-            color: #2b6cb0;
-            margin-bottom: 15px;
-        }
-
-        .upload-text {
-            color: #2d3748;
-            font-size: 1.1rem;
-        }
-
-        .upload-hint {
-            color: #718096;
-            font-size: 0.9rem;
-            margin-top: 8px;
-        }
-
-        #fileInput {
-            display: none;
-        }
-
-        .file-name {
-            margin-top: 15px;
-            padding: 10px 15px;
-            background: #c6f6d5;
-            border-radius: 8px;
-            color: #22543d;
-            display: none;
-        }
-
-        .btn {
-            background: linear-gradient(135deg, #2b6cb0 0%, #1a365d 100%);
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            font-size: 1.1rem;
-            border-radius: 8px;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 20px;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(43, 108, 176, 0.4);
-        }
-
-        .btn:disabled {
-            background: #a0aec0;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 20px;
-        }
-
-        .spinner {
-            border: 4px solid #e2e8f0;
-            border-top: 4px solid #2b6cb0;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 15px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .results {
-            display: none;
-        }
-
-        .score-badge {
-            display: inline-block;
-            background: linear-gradient(135deg, #2b6cb0 0%, #1a365d 100%);
-            color: white;
-            padding: 20px 40px;
-            border-radius: 50%;
-            font-size: 2rem;
-            font-weight: bold;
-            margin: 0 auto 20px;
-            text-align: center;
-        }
-
-        .score-label {
-            display: block;
-            font-size: 0.9rem;
-            font-weight: normal;
-            opacity: 0.9;
-        }
-
-        .section {
-            margin-bottom: 25px;
-        }
-
-        .section-title {
-            color: #1a365d;
-            font-size: 1.2rem;
-            font-weight: 600;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #bee3f8;
-        }
-
-        .tag {
-            display: inline-block;
-            background: #bee3f8;
-            color: #1a365d;
-            padding: 6px 12px;
-            border-radius: 20px;
-            margin: 4px;
-            font-size: 0.9rem;
-        }
-
-        .experience-item, .education-item {
-            background: #f7fafc;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            border-left: 4px solid #2b6cb0;
-        }
-
-        .experience-item h4, .education-item h4 {
-            color: #1a365d;
-            margin-bottom: 5px;
-        }
-
-        .experience-item p, .education-item p {
-            color: #4a5568;
-            font-size: 0.95rem;
-        }
-
-        .list-item {
-            padding: 8px 0;
-            color: #4a5568;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .list-item:last-child {
-            border-bottom: none;
-        }
-
-        .error {
-            background: #fed7d7;
-            color: #c53030;
-            padding: 15px;
-            border-radius: 8px;
-            display: none;
-        }
-
-        .extracted-text {
-            background: #f7fafc;
-            padding: 15px;
-            border-radius: 8px;
-            max-height: 200px;
-            overflow-y: auto;
-            font-family: monospace;
-            font-size: 0.85rem;
-            color: #4a5568;
-            white-space: pre-wrap;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Resume Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-    <div class="container">
-        <h1>AI Resume Analyzer</h1>
-        <p class="subtitle">Upload your resume to get instant AI-powered feedback</p>
-
-        <div class="card">
-            <div class="upload-area" id="uploadArea">
-                <div class="upload-icon">📄</div>
-                <div class="upload-text">Drag & drop your resume here</div>
-                <div class="upload-hint">or click to browse (PDF only)</div>
-                <div class="file-name" id="fileName"></div>
-            </div>
-            <input type="file" id="fileInput" accept=".pdf">
-
-            <button class="btn" id="analyzeBtn" disabled>Analyze Resume</button>
-
-            <div class="loading" id="loading">
-                <div class="spinner"></div>
-                <p>Analyzing your resume...</p>
-            </div>
-
-            <div class="error" id="error"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         </div>
-
-        <div class="card results" id="results">
-            <div style="text-align: center; margin-bottom: 25px;">
-                <div class="score-badge">
-                    <span id="score">0</span>
-                    <span class="score-label">/ 100</span>
-                </div>
-            </div>
-
-            <div class="section">
-                <h3 class="section-title">Contact Information</h3>
-                <p id="contactInfo">-</p>
-            </div>
-
-            <div class="section">
-                <h3 class="section-title">Skills</h3>
-                <div id="skills"></div>
-            </div>
-
-            <div class="section">
-                <h3 class="section-title">Experience</h3>
-                <div id="experience"></div>
-            </div>
-
-            <div class="section">
-                <h3 class="section-title">Education</h3>
-                <div id="education"></div>
-            </div>
-
-            <div class="section">
-                <h3 class="section-title">Strengths</h3>
-                <div id="strengths"></div>
-            </div>
-
-            <div class="section">
-                <h3 class="section-title">Areas for Improvement</h3>
-                <div id="weaknesses"></div>
-            </div>
-
-            <div class="section">
-                <h3 class="section-title">Suggestions</h3>
-                <div id="suggestions"></div>
-            </div>
-
-            <div class="section">
-                <h3 class="section-title">Extracted Text</h3>
-                <div class="extracted-text" id="extractedText"></div>
-            </div>
-        </div>
+        <span class="brand-name">ResumeLens</span>
+      </div>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
     </div>
+  </header>
 
-    <script>
-        const uploadArea = document.getElementById('uploadArea');
-        const fileInput = document.getElementById('fileInput');
-        const fileName = document.getElementById('fileName');
-        const analyzeBtn = document.getElementById('analyzeBtn');
-        const loading = document.getElementById('loading');
-        const results = document.getElementById('results');
-        const error = document.getElementById('error');
+  <main class="container">
+    <section class="hero-split">
+      <div class="hero-left">
+        <p class="hero-eyebrow">AI-Powered Analysis</p>
+        <h1 class="hero-title">Analyze your resume<br>with <span class="gradient-text">AI.</span></h1>
+        <p class="hero-sub">Upload a PDF resume and get instant, structured feedback powered by Llama 3.3 via Groq.</p>
+        <div class="mode-toggle" id="modeToggle">
+          <button class="mode-btn active" id="tabAnalyze">Analyze Resume</button>
+          <button class="mode-btn" id="tabMatch">Match to Job</button>
+        </div>
+        <div class="upload-card">
+          <div class="upload-area" id="uploadArea" role="button" tabindex="0" aria-label="Upload resume PDF">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+            <p class="upload-title">Drag & drop your resume here</p>
+            <p class="upload-hint">or click to browse &mdash; PDF only</p>
+            <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
+          </div>
+          <div class="file-chip" id="fileChip">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <div class="file-chip-info">
+              <div class="file-chip-name" id="fileName"></div>
+              <div class="file-chip-size" id="fileSize"></div>
+            </div>
+            <button class="file-chip-remove" id="removeFileBtn" aria-label="Remove file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          </div>
+          <div class="upload-actions">
+            <button class="btn btn-primary" id="analyzeBtn" disabled>Analyze Resume</button>
+            <button class="btn btn-ghost" id="sampleBtn">Try a sample</button>
+          </div>
+          <div class="match-section" id="matchSection" style="display:none">
+            <div class="jd-wrap">
+              <label class="jd-label" for="jdInput">Job description</label>
+              <textarea class="jd-input" id="jdInput" placeholder="Paste the job description here..."></textarea>
+              <div class="jd-hint">Paste the full job description to compare against the uploaded CV.</div>
+            </div>
+            <div class="upload-actions match-actions">
+              <button class="btn btn-primary" id="matchBtn" disabled>Match CV to Job</button>
+            </div>
+            <div class="alert" id="matchAlert" role="alert"></div>
+          </div>
+          <div class="progress-wrap" id="progressWrap"><div class="progress-track"><div class="progress-bar" id="progressBar"></div></div></div>
+          <div class="loading" id="loading"><div class="spinner"></div><p class="loading-text" id="loadingText">Preparing analysis...</p></div>
+          <div class="alert" id="alert" role="alert"></div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="preview-card">
+          <div class="preview-score-row">
+            <div class="preview-mini-ring"></div>
+            <div><div class="preview-score-text">85<span>/100</span></div><div class="preview-label">Overall Score</div></div>
+          </div>
+          <div class="preview-tags"><span class="tag">Python</span><span class="tag">React</span><span class="tag">Node.js</span><span class="tag">+9 more</span></div>
+          <div class="preview-bar-row"><span>Skills</span><div class="preview-bar-track"><div class="preview-bar-fill" style="width:85%;background:var(--green)"></div></div></div>
+          <div class="preview-bar-row"><span>Experience</span><div class="preview-bar-track"><div class="preview-bar-fill" style="width:72%;background:var(--accent)"></div></div></div>
+          <div class="preview-bar-row"><span>Education</span><div class="preview-bar-track"><div class="preview-bar-fill" style="width:90%;background:var(--amber)"></div></div></div>
+        </div>
+      </div>
+    </section>
 
-        let selectedFile = null;
-
-        uploadArea.addEventListener('click', () => fileInput.click());
-
-        uploadArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadArea.classList.add('dragover');
-        });
-
-        uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('dragover');
-        });
-
-        uploadArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadArea.classList.remove('dragover');
-            const file = e.dataTransfer.files[0];
-            if (file && file.name.endsWith('.pdf')) {
-                handleFile(file);
-            }
-        });
-
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files[0]) {
-                handleFile(e.target.files[0]);
-            }
-        });
-
-        function handleFile(file) {
-            selectedFile = file;
-            fileName.textContent = file.name;
-            fileName.style.display = 'block';
-            analyzeBtn.disabled = false;
-            error.style.display = 'none';
-        }
-
-        analyzeBtn.addEventListener('click', async () => {
-            if (!selectedFile) return;
-
-            analyzeBtn.disabled = true;
-            loading.style.display = 'block';
-            results.style.display = 'none';
-            error.style.display = 'none';
-
-            const formData = new FormData();
-            formData.append('file', selectedFile);
-
-            try {
-                const response = await fetch('/api/resume/analyze', {
-                    method: 'POST',
-                    body: formData,
-                });
-
-                if (!response.ok) {
-                    const err = await response.json();
-                    throw new Error(err.detail || 'Analysis failed');
-                }
-
-                const data = await response.json();
-                displayResults(data);
-            } catch (err) {
-                error.textContent = err.message;
-                error.style.display = 'block';
-            } finally {
-                loading.style.display = 'none';
-                analyzeBtn.disabled = false;
-            }
-        });
-
-        function displayResults(data) {
-            const analysis = data.analysis || {};
-
-            document.getElementById('score').textContent = data.score || 0;
-
-            const contact = [
-                analysis.name,
-                analysis.email,
-                analysis.phone
-            ].filter(Boolean).join(' | ');
-            document.getElementById('contactInfo').textContent = contact || 'Not found';
-
-            document.getElementById('skills').innerHTML = (analysis.skills || [])
-                .map(s => `<span class="tag">${s}</span>`).join('');
-
-            document.getElementById('experience').innerHTML = (analysis.experience || [])
-                .map(exp => `
-                    <div class="experience-item">
-                        <h4>${exp.title || 'Position'}</h4>
-                        <p><strong>${exp.company || ''}</strong> ${exp.duration ? '- ' + exp.duration : ''}</p>
-                        <p>${exp.summary || ''}</p>
-                    </div>
-                `).join('') || '<p>No experience found</p>';
-
-            document.getElementById('education').innerHTML = (analysis.education || [])
-                .map(edu => `
-                    <div class="education-item">
-                        <h4>${edu.degree || 'Degree'}</h4>
-                        <p>${edu.institution || ''} ${edu.year ? '- ' + edu.year : ''}</p>
-                    </div>
-                `).join('') || '<p>No education found</p>';
-
-            document.getElementById('strengths').innerHTML = (analysis.strengths || [])
-                .map(s => `<div class="list-item">✓ ${s}</div>`).join('') || '<p>No strengths identified</p>';
-
-            document.getElementById('weaknesses').innerHTML = (analysis.weaknesses || [])
-                .map(w => `<div class="list-item">△ ${w}</div>`).join('') || '<p>No weaknesses identified</p>';
-
-            document.getElementById('suggestions').innerHTML = (analysis.suggestions || [])
-                .map(s => `<div class="list-item">→ ${s}</div>`).join('') || '<p>No suggestions</p>';
-
-            document.getElementById('extractedText').textContent = data.extracted_text || 'No text extracted';
-
-            results.style.display = 'block';
-            results.scrollIntoView({ behavior: 'smooth' });
-        }
-    </script>
+    <section class="results" id="results">
+      <div class="score-header">
+        <div class="score-ring-wrap">
+          <svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/></svg>
+          <div class="score-center"><div class="score-num" id="scoreNum">0</div><div class="score-label">/100</div></div>
+        </div>
+        <div class="verdict"><h2 id="verdictTitle">--</h2><p id="verdictSub"></p></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-value" id="statSkills">0</div><div class="stat-label">Skills</div></div>
+        <div class="stat-card"><div class="stat-value" id="statExp">0</div><div class="stat-label">Positions</div></div>
+        <div class="stat-card"><div class="stat-value" id="statEdu">0</div><div class="stat-label">Education</div></div>
+        <div class="stat-card"><div class="stat-value" id="statSuggestions">0</div><div class="stat-label">Suggestions</div></div>
+      </div>
+      <div class="results-grid">
+        <div class="result-card" id="contactCard"><h3>Contact</h3><div id="contactInfo"></div></div>
+        <div class="result-card" id="skillsCard"><h3>Skills</h3><div class="skills-wrap" id="skillsWrap"></div></div>
+        <div class="result-card result-card--wide" id="experienceCard"><h3>Experience</h3><div id="expList"></div></div>
+        <div class="result-card result-card--wide" id="educationCard"><h3>Education</h3><div id="eduList"></div></div>
+        <div class="result-card result-card--wide" id="feedbackCard"><h3>Feedback</h3><div class="feedback-grid"><div class="feedback-col" id="strengthsGroup"></div><div class="feedback-col" id="weaknessesGroup"></div><div class="feedback-col" id="suggestionsGroup"></div></div></div>
+        <div class="result-card result-card--wide match-result" id="matchMatchedCard" style="display:none"><h3>Matched Skills</h3><div class="skills-wrap" id="matchMatchedWrap"></div></div>
+        <div class="result-card result-card--wide match-result" id="matchMissingCard" style="display:none"><h3>Missing Skills</h3><div class="skills-wrap" id="matchMissingWrap"></div></div>
+        <div class="result-card result-card--wide match-result" id="matchGapsCard" style="display:none"><h3>Keyword Gaps</h3><div id="matchGapsList"></div></div>
+        <div class="result-card result-card--wide match-result" id="matchImproveCard" style="display:none"><h3>CV Improvements</h3><div id="matchImproveList"></div></div>
+        <div class="result-card result-card--wide match-result" id="matchRoadmapCard" style="display:none"><h3>Learning Roadmap</h3><div id="matchRoadmapList"></div></div>
+      </div>
+      <details class="extracted"><summary>Extracted text from resume</summary><pre id="extractedText"></pre></details>
+      <div class="results-footer">
+        <button class="btn btn-primary btn-sm" id="downloadBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download Report</button>
+        <button class="btn btn-primary btn-sm" id="downloadMatchBtn" style="display:none">Download Match Report PDF</button>
+        <button class="btn btn-ghost btn-sm" id="downloadRoadmapBtn" style="display:none">Download Roadmap PDF</button>
+        <button class="btn btn-ghost btn-sm" id="resetBtn">Analyze Another</button>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">Powered by Groq &amp; Llama 3.3</footer>
+  <script src="/static/app.js"></script>
 </body>
 </html>

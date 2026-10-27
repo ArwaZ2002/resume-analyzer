@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 import os
 
-from app.routers import resume
+from app.routers import resume, match
 
 load_dotenv()
 
@@ -24,10 +24,19 @@ app.add_middleware(
 )
 
 app.include_router(resume.router, prefix="/api/resume", tags=["resume"])
+app.include_router(match.router, prefix="/api/match", tags=["match"])
 
 frontend_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend")
+sample_resume_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "test_resume.pdf")
+
+app.mount("/static", StaticFiles(directory=frontend_dir), name="static")
 
 
 @app.get("/")
 def root():
     return FileResponse(os.path.join(frontend_dir, "index.html"))
+
+
+@app.get("/sample-resume.pdf")
+def sample_resume():
+    return FileResponse(sample_resume_path, media_type="application/pdf", filename="sample_resume.pdf")

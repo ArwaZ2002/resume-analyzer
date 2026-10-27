@@ -15,12 +15,14 @@ An AI-powered resume analysis tool that extracts text from PDF resumes and provi
   - Improvement suggestions
   - Overall score (0-100)
 - **Clean Web Interface** - Simple, responsive UI with drag-and-drop upload
+- **Job Match** - Upload a CV and paste a job description to get a match score (0-100), sub-scores (Skills, Experience, Education, Keywords), matched/missing skills, CV improvement suggestions, and a prioritized learning roadmap with resources
 
 ## Tech Stack
 
 - **Backend:** FastAPI, Python
-- **AI:** Groq API (Llama 3.3 70B)
+- **AI:** Groq API (Qwen 3.8 27B)
 - **PDF Parsing:** pdfplumber
+- **PDF Reports:** fpdf2
 - **Frontend:** HTML, CSS, JavaScript
 
 ## Quick Start
@@ -49,26 +51,46 @@ cp .env.example .env
 uvicorn app.main:app --reload
 ```
 
-5. Open http://localhost:8000 and upload a resume
+5. Open http://localhost:8000
 
-## API Usage
+### Job Match Demo
 
+1. Click the **"Match to Job"** tab (this hides the Analyze button so you do one thing at a time).
+2. Upload a PDF resume.
+3. Paste a job description into the text box.
+4. Click **"Match CV to Job"**.
+5. View the match score, sub-scores, matched skills, missing skills, CV improvements, and learning roadmap.
+6. Download **"Match Report PDF"** or **"Roadmap PDF"** (individual files).
+
+## API Endpoints
+
+### Resume Analysis
 ```bash
 curl -X POST http://localhost:8000/api/resume/analyze \
   -F "file=@resume.pdf"
 ```
 
-Response:
-```json
-{
-  "extracted_text": "...",
-  "analysis": {
-    "name": "John Smith",
-    "skills": ["Python", "JavaScript", ...],
-    "overall_score": 85
-  },
-  "score": 85
-}
+### Job Match
+```bash
+curl -X POST http://localhost:8000/api/match/analyze \
+  -F "file=@resume.pdf" \
+  -F "job_description=We are hiring a Senior Backend Engineer..."
+```
+
+### Download Match Report PDF
+```bash
+curl -X POST http://localhost:8000/api/match/report \
+  -H "Content-Type: application/json" \
+  -d '{"analysis": {...}, "contact": {...}, "candidate": {...}}' \
+  --output match-report.pdf
+```
+
+### Download Roadmap PDF
+```bash
+curl -X POST http://localhost:8000/api/match/roadmap \
+  -H "Content-Type: application/json" \
+  -d '{"analysis": {...}, "contact": {...}, "candidate": {...}}' \
+  --output roadmap.pdf
 ```
 
 ## License
